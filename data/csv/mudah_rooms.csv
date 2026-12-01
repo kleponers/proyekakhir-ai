@@ -1,0 +1,4 @@
+id,nama,kapasitas,available_slots
+R1,Ruang Kuliah A,60,S1;S2;S3;S4;S5;S6
+R2,Ruang Kuliah B,45,S1;S2;S3;S4;S5;S6
+R3,Ruang Kuliah C,30,S1;S2;S3;S4;S5;S6

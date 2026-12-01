@@ -1,0 +1,42 @@
+[
+  {
+    "scenario": "mudah",
+    "file": "scenario_mudah.json",
+    "n_courses": 5,
+    "n_rooms": 3,
+    "n_slots": 6,
+    "n_student_conflicts": 2,
+    "expected_solvable": true,
+    "random_seed": 42
+  },
+  {
+    "scenario": "padat",
+    "file": "scenario_padat.json",
+    "n_courses": 8,
+    "n_rooms": 3,
+    "n_slots": 4,
+    "n_student_conflicts": 7,
+    "expected_solvable": true,
+    "random_seed": 42
+  },
+  {
+    "scenario": "konflik_tinggi",
+    "file": "scenario_konflik_tinggi.json",
+    "n_courses": 8,
+    "n_rooms": 3,
+    "n_slots": 5,
+    "n_student_conflicts": 19,
+    "expected_solvable": true,
+    "random_seed": 42
+  },
+  {
+    "scenario": "tanpa_solusi",
+    "file": "scenario_tanpa_solusi.json",
+    "n_courses": 6,
+    "n_rooms": 3,
+    "n_slots": 4,
+    "n_student_conflicts": 11,
+    "expected_solvable": false,
+    "random_seed": 42
+  }
+]

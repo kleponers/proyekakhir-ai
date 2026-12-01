@@ -1,0 +1,9 @@
+id,nama,dosen_id,jumlah_peserta
+MK1,Kecerdasan Buatan,D1,58
+MK2,Algoritma & Pemrograman,D2,55
+MK3,Basis Data,D3,48
+MK4,Sistem Operasi,D4,38
+MK5,Rekayasa Perangkat Lunak,D5,35
+MK6,Jaringan Komputer,D1,30
+MK7,Grafika Komputer,D2,22
+MK8,Keamanan Siber,D3,20

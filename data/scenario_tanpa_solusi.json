@@ -1,0 +1,205 @@
+{
+  "scenario": "tanpa_solusi",
+  "deskripsi": "Skenario tanpa solusi (unsatisfiable): 6 mata kuliah dan 4 slot waktu, tetapi 5 mata kuliah (MK2-MK6) saling berkonflik peserta (clique K5) sehingga mustahil dijadwalkan dalam 4 slot.",
+  "expected_solvable": false,
+  "random_seed": 42,
+  "rooms": [
+    {
+      "id": "R1",
+      "nama": "Auditorium Mini",
+      "kapasitas": 60,
+      "available_slots": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "id": "R2",
+      "nama": "Ruang Kuliah B",
+      "kapasitas": 45,
+      "available_slots": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "id": "R3",
+      "nama": "Ruang Kuliah C",
+      "kapasitas": 30,
+      "available_slots": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ]
+    }
+  ],
+  "time_slots": [
+    {
+      "id": "S1",
+      "hari": "Senin",
+      "jam": "08:00-10:00"
+    },
+    {
+      "id": "S2",
+      "hari": "Senin",
+      "jam": "10:00-12:00"
+    },
+    {
+      "id": "S3",
+      "hari": "Selasa",
+      "jam": "08:00-10:00"
+    },
+    {
+      "id": "S4",
+      "hari": "Selasa",
+      "jam": "10:00-12:00"
+    }
+  ],
+  "lecturers": [
+    {
+      "id": "D1",
+      "nama": "Dr. Andi",
+      "available_slots": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "preferred_slots": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "id": "D2",
+      "nama": "Dr. Budi",
+      "available_slots": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "preferred_slots": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "id": "D3",
+      "nama": "Dr. Citra",
+      "available_slots": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "preferred_slots": [
+        "S1",
+        "S3"
+      ]
+    },
+    {
+      "id": "D4",
+      "nama": "Dr. Dewi",
+      "available_slots": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "preferred_slots": [
+        "S2",
+        "S4"
+      ]
+    }
+  ],
+  "courses": [
+    {
+      "id": "MK1",
+      "nama": "Etika Profesi",
+      "dosen_id": "D4",
+      "jumlah_peserta": 25
+    },
+    {
+      "id": "MK2",
+      "nama": "Jaringan Komputer",
+      "dosen_id": "D1",
+      "jumlah_peserta": 28
+    },
+    {
+      "id": "MK3",
+      "nama": "Sistem Operasi",
+      "dosen_id": "D2",
+      "jumlah_peserta": 35
+    },
+    {
+      "id": "MK4",
+      "nama": "Basis Data",
+      "dosen_id": "D3",
+      "jumlah_peserta": 38
+    },
+    {
+      "id": "MK5",
+      "nama": "Struktur Data",
+      "dosen_id": "D2",
+      "jumlah_peserta": 42
+    },
+    {
+      "id": "MK6",
+      "nama": "Kecerdasan Buatan",
+      "dosen_id": "D1",
+      "jumlah_peserta": 50
+    }
+  ],
+  "student_conflicts": [
+    [
+      "MK2",
+      "MK3"
+    ],
+    [
+      "MK2",
+      "MK4"
+    ],
+    [
+      "MK2",
+      "MK5"
+    ],
+    [
+      "MK2",
+      "MK6"
+    ],
+    [
+      "MK3",
+      "MK4"
+    ],
+    [
+      "MK3",
+      "MK5"
+    ],
+    [
+      "MK3",
+      "MK6"
+    ],
+    [
+      "MK4",
+      "MK5"
+    ],
+    [
+      "MK4",
+      "MK6"
+    ],
+    [
+      "MK5",
+      "MK6"
+    ],
+    [
+      "MK1",
+      "MK2"
+    ]
+  ]
+}

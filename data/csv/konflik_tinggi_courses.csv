@@ -1,0 +1,9 @@
+id,nama,dosen_id,jumlah_peserta
+MK1,Pengantar Sains Data,D1,28
+MK2,Interaksi Manusia Komputer,D2,25
+MK3,Sistem Informasi,D3,40
+MK4,Jaringan Komputer,D4,42
+MK5,Pembelajaran Mesin,D1,52
+MK6,Kecerdasan Buatan,D2,55
+MK7,Struktur Data Lanjut,D3,56
+MK8,Analisis Algoritma,D4,58

@@ -1,0 +1,255 @@
+{
+  "scenario": "konflik_tinggi",
+  "deskripsi": "Skenario konflik tinggi: 8 mata kuliah, 3 ruang, 5 slot waktu, 19 konflik peserta dan 4 mata kuliah besar yang hanya muat di R1 (masih solvable).",
+  "expected_solvable": true,
+  "random_seed": 42,
+  "rooms": [
+    {
+      "id": "R1",
+      "nama": "Auditorium Mini",
+      "kapasitas": 60,
+      "available_slots": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "id": "R2",
+      "nama": "Ruang Kuliah B",
+      "kapasitas": 45,
+      "available_slots": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "id": "R3",
+      "nama": "Ruang Seminar C",
+      "kapasitas": 30,
+      "available_slots": [
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ]
+    }
+  ],
+  "time_slots": [
+    {
+      "id": "S1",
+      "hari": "Senin",
+      "jam": "08:00-10:00"
+    },
+    {
+      "id": "S2",
+      "hari": "Senin",
+      "jam": "10:00-12:00"
+    },
+    {
+      "id": "S3",
+      "hari": "Selasa",
+      "jam": "08:00-10:00"
+    },
+    {
+      "id": "S4",
+      "hari": "Selasa",
+      "jam": "10:00-12:00"
+    },
+    {
+      "id": "S5",
+      "hari": "Rabu",
+      "jam": "08:00-10:00"
+    }
+  ],
+  "lecturers": [
+    {
+      "id": "D1",
+      "nama": "Dr. Andi",
+      "available_slots": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "preferred_slots": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "id": "D2",
+      "nama": "Dr. Budi",
+      "available_slots": [
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "preferred_slots": [
+        "S2",
+        "S5"
+      ]
+    },
+    {
+      "id": "D3",
+      "nama": "Dr. Citra",
+      "available_slots": [
+        "S1",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "preferred_slots": [
+        "S4",
+        "S5"
+      ]
+    },
+    {
+      "id": "D4",
+      "nama": "Dr. Dewi",
+      "available_slots": [
+        "S1",
+        "S2",
+        "S4",
+        "S5"
+      ],
+      "preferred_slots": [
+        "S1",
+        "S4"
+      ]
+    }
+  ],
+  "courses": [
+    {
+      "id": "MK1",
+      "nama": "Pengantar Sains Data",
+      "dosen_id": "D1",
+      "jumlah_peserta": 28
+    },
+    {
+      "id": "MK2",
+      "nama": "Interaksi Manusia Komputer",
+      "dosen_id": "D2",
+      "jumlah_peserta": 25
+    },
+    {
+      "id": "MK3",
+      "nama": "Sistem Informasi",
+      "dosen_id": "D3",
+      "jumlah_peserta": 40
+    },
+    {
+      "id": "MK4",
+      "nama": "Jaringan Komputer",
+      "dosen_id": "D4",
+      "jumlah_peserta": 42
+    },
+    {
+      "id": "MK5",
+      "nama": "Pembelajaran Mesin",
+      "dosen_id": "D1",
+      "jumlah_peserta": 52
+    },
+    {
+      "id": "MK6",
+      "nama": "Kecerdasan Buatan",
+      "dosen_id": "D2",
+      "jumlah_peserta": 55
+    },
+    {
+      "id": "MK7",
+      "nama": "Struktur Data Lanjut",
+      "dosen_id": "D3",
+      "jumlah_peserta": 56
+    },
+    {
+      "id": "MK8",
+      "nama": "Analisis Algoritma",
+      "dosen_id": "D4",
+      "jumlah_peserta": 58
+    }
+  ],
+  "student_conflicts": [
+    [
+      "MK5",
+      "MK6"
+    ],
+    [
+      "MK5",
+      "MK7"
+    ],
+    [
+      "MK5",
+      "MK8"
+    ],
+    [
+      "MK6",
+      "MK7"
+    ],
+    [
+      "MK6",
+      "MK8"
+    ],
+    [
+      "MK7",
+      "MK8"
+    ],
+    [
+      "MK1",
+      "MK2"
+    ],
+    [
+      "MK1",
+      "MK3"
+    ],
+    [
+      "MK1",
+      "MK5"
+    ],
+    [
+      "MK1",
+      "MK6"
+    ],
+    [
+      "MK2",
+      "MK4"
+    ],
+    [
+      "MK2",
+      "MK6"
+    ],
+    [
+      "MK2",
+      "MK7"
+    ],
+    [
+      "MK3",
+      "MK4"
+    ],
+    [
+      "MK3",
+      "MK5"
+    ],
+    [
+      "MK3",
+      "MK7"
+    ],
+    [
+      "MK3",
+      "MK8"
+    ],
+    [
+      "MK4",
+      "MK5"
+    ],
+    [
+      "MK4",
+      "MK8"
+    ]
+  ]
+}
