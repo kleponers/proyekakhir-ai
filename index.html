@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Penjadwalan Otomatis CSP | Demo Interaktif Kelompok 11</title>
+<style>
+  /*
+   * Design Read: Interactive algorithm visualizer for academic presentation (IPB AI),
+   * Swiss editorial / International Typographic Style, dial ENERGY 2 / RHYTHM 2 / MOTION 1.
+   * Palette: #0000ff (single deliberate accent), #ffffff (ground), #000000 (primary ink).
+   * Borders: none on all boxes; hierarchy via whitespace, typographic scale, and subtle tonal planes.
+   */
+  :root {
+    --blue: #0000ff;
+    --blue-soft: rgba(0, 0, 255, 0.06);
+    --blue-mid: rgba(0, 0, 255, 0.13);
+    --white: #ffffff;
+    --paper: #f6f6f9;
+    --paper-deep: #ededf5;
+    --black: #000000;
+    --ink-muted: #45454f;
+    --radius-sm: 4px;
+    --radius-none: 0px;
+    --font-sans: "Helvetica Neue", Helvetica, Arial, system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    background: var(--white);
+    color: var(--black);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background: var(--white);
+    color: var(--black);
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Accessible focus ring (R-32) */
+  :focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+  }
+
+  /* Interactive cursor baseline (R-39) */
+  button, select, input[type="range"], label[for] {
+    cursor: pointer;
+  }
+  button:disabled, select:disabled {
+    cursor: not-allowed;
+  }
+
+  /* Container */
+  .wrap {
+    width: 100%;
+    max-width: 1380px;
+    margin: 0 auto;
+    padding-left: clamp(20px, 4vw, 48px);
+    padding-right: clamp(20px, 4vw, 48px);
+  }
+
+  /* Editorial Header: White ground, crisp black display type, blue index motif */
+  header {
+    padding-top: 32px;
+    padding-bottom: 24px;
+    background: var(--white);
+  }
+  .header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .header-kicker {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--blue);
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  h1 {
+    font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--black);
+  }
+  .header-sub {
+    margin-top: 8px;
+    font-size: 0.92rem;
+    color: var(--ink-muted);
+    max-width: 62ch;
+  }
+
+  /* Control Ribbon (nav landmark) */
+  nav.controls-ribbon {
+    background: var(--paper);
+    padding: 16px 0;
+  }
+  .controls-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  .field-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  select {
+    min-height: 44px;
+    padding: 0 32px 0 14px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background-color: var(--white);
+    color: var(--black);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--black) 50%),
+                      linear-gradient(135deg, var(--black) 50%, transparent 50%);
+    background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+  }
+  select:hover { background-color: var(--blue-soft); }
+
+  .transport {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  button {
+    min-height: 44px;
+    padding: 0 16px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    color: var(--black);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  button:hover:not(:disabled) {
+    background: var(--paper-deep);
+  }
+  button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  button:disabled {
+    opacity: 0.35;
+  }
+  /* Deliberate single accent for primary CTA only */
+  button.btn-primary {
+    background: var(--blue);
+    color: var(--white);
+    padding: 0 22px;
+    font-weight: 700;
+  }
+  button.btn-primary:hover:not(:disabled) {
+    background: #0000cc;
+  }
+  button.btn-compare {
+    background: var(--black);
+    color: var(--white);
+    font-weight: 700;
+    padding: 0 20px;
+  }
+  button.btn-compare:hover:not(:disabled) {
+    background: var(--blue);
+  }
+
+  .speed-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 12px;
+    background: var(--white);
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+  input[type="range"] {
+    width: 88px;
+    accent-color: var(--blue);
+  }
+
+  /* Main Asymmetric Workspace (RHYTHM 2: wide focal stage + quiet right rail) */
+  main {
+    flex: 1;
+    padding-top: 32px;
+    padding-bottom: 48px;
+  }
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 56px);
+    align-items: start;
+  }
+  @media (max-width: 1040px) {
+    .workspace { grid-template-columns: 1fr; gap: 36px; }
+  }
+
+  /* Section Headings (editorial index motif) */
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .sec-title-group {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .sec-index {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--blue);
+  }
+  h2 {
+    font-size: 1.12rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--black);
+  }
+  h3 {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--black);
+  }
+  .status-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--black);
+  }
+  .status-tag.is-unsat {
+    background: var(--black);
+    color: var(--white);
+  }
+
+  /* Narration Strip (Live algorithmic state) */
+  .narration {
+    padding: 14px 18px;
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--black);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    min-height: 54px;
+    font-size: 0.9rem;
+  }
+  .narration.state-accent {
+    background: var(--blue-soft);
+    color: var(--black);
+  }
+  .narration.state-solved {
+    background: var(--blue);
+    color: var(--white);
+  }
+  .narration.state-alert {
+    background: var(--black);
+    color: var(--white);
+  }
+  .step-num {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    padding: 4px 9px;
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    color: var(--black);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Focal Point: Timetable Matrix */
+  .matrix-wrap {
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  table.matrix {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 6px;
+    table-layout: fixed;
+    min-width: 520px;
+  }
+  table.matrix th {
+    background: var(--white);
+    color: var(--black);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 6px 6px 10px;
+    text-align: center;
+    border: none;
+  }
+  table.matrix th.room-col {
+    width: 126px;
+    text-align: left;
+    padding-left: 4px;
+  }
+  table.matrix th .slot-sub {
+    display: block;
+    font-weight: 500;
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+  table.matrix td {
+    height: 82px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    text-align: center;
+    vertical-align: middle;
+    padding: 8px 6px;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  table.matrix td.room-cell {
+    background: var(--white);
+    text-align: left;
+    padding: 8px 6px 8px 4px;
+    font-weight: 700;
+    font-size: 0.84rem;
+    color: var(--black);
+  }
+  table.matrix td.room-cell span {
+    display: block;
+    font-weight: 500;
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+  table.matrix td.cell-unavail {
+    background: var(--white);
+    color: var(--ink-muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+  table.matrix td.cell-assigned {
+    background: var(--blue-mid);
+    color: var(--black);
+  }
+  table.matrix td.cell-trying {
+    background: var(--blue);
+    color: var(--white);
+  }
+  table.matrix td.cell-trying .mk-code,
+  table.matrix td.cell-trying .mk-sub {
+    color: var(--white);
+  }
+  table.matrix td.cell-conflict {
+    background: var(--black);
+    color: var(--white);
+  }
+  table.matrix td.cell-conflict .mk-code,
+  table.matrix td.cell-conflict .mk-sub {
+    color: var(--white);
+  }
+  .mk-code {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--black);
+    letter-spacing: -0.01em;
+  }
+  .mk-sub {
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Typographic Metric Strip (not 6 identical stat boxes: asymmetric hierarchy) */
+  .metrics-strip {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: 1.3fr 1.3fr 1fr 1fr 1fr 1fr;
+    gap: 14px;
+    padding: 18px 20px;
+    background: var(--paper);
+    border-radius: var(--radius-sm);
+  }
+  @media (max-width: 720px) {
+    .metrics-strip { grid-template-columns: repeat(3, 1fr); }
+  }
+  .m-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .m-val {
+    font-family: var(--font-mono);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--black);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .m-item.m-key .m-val {
+    font-size: 1.65rem;
+    color: var(--blue);
+  }
+  .m-lbl {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  /* Solver note under matrix */
+  .solver-summary {
+    margin-top: 18px;
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+    max-width: 72ch;
+  }
+  .solver-summary strong {
+    color: var(--black);
+  }
+
+  /* Right Rail: Domain Inspector & Constraints */
+  .rail-block + .rail-block {
+    margin-top: 32px;
+  }
+  .domain-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 490px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .var-row {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    transition: background-color 0.14s ease;
+  }
+  .var-row.is-active {
+    background: var(--blue-mid);
+  }
+  .var-row.is-wipeout {
+    background: var(--black);
+    color: var(--white);
+  }
+  .var-row.is-wipeout .var-title,
+  .var-row.is-wipeout .var-meta {
+    color: var(--white);
+  }
+  .var-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .var-title {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--black);
+  }
+  .var-meta {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+  .var-state {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--blue);
+    white-space: nowrap;
+  }
+  .var-row.is-wipeout .var-state {
+    color: var(--white);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .chip {
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 3px;
+    background: var(--white);
+    color: var(--black);
+  }
+  .chip.is-chosen {
+    background: var(--blue);
+    color: var(--white);
+  }
+  .chip.is-pruned {
+    background: transparent;
+    color: var(--ink-muted);
+    text-decoration: line-through;
+    opacity: 0.55;
+  }
+  .chip.is-lcv {
+    color: var(--blue);
+    font-weight: 700;
+  }
+
+  /* Constraints List */
+  .conflict-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .c-item {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 3px;
+    background: var(--paper);
+    color: var(--black);
+  }
+  .c-item.is-dosen {
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+
+  /* Footer */
+  footer {
+    margin-top: auto;
+    padding: 20px 0 28px;
+    background: var(--paper);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 2px 6px;
+    background: var(--white);
+    color: var(--black);
+    border-radius: 3px;
+    font-weight: 700;
+  }
+
+  /* Comparison Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.52);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--white);
+    border: none;
+    border-radius: var(--radius-sm);
+    max-width: 860px;
+    width: 100%;
+    padding: 28px 30px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .modal-sub {
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+    margin-top: 4px;
+  }
+  table.cmp-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 6px;
+    font-size: 0.84rem;
+    margin-bottom: 18px;
+  }
+  table.cmp-table th {
+    text-align: left;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    padding: 6px 10px;
+  }
+  table.cmp-table th.num, table.cmp-table td.num {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  table.cmp-table td {
+    padding: 12px 10px;
+    background: var(--paper);
+    color: var(--black);
+  }
+  table.cmp-table td:first-child { font-weight: 700; border-radius: 4px 0 0 4px; }
+  table.cmp-table td:last-child { border-radius: 0 4px 4px 0; }
+  table.cmp-table tr.best-row td {
+    background: var(--blue-mid);
+  }
+  .best-mark {
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--blue);
+  }
+  .bar-track {
+    height: 8px;
+    background: var(--white);
+    border-radius: 2px;
+    overflow: hidden;
+    min-width: 96px;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--black);
+  }
+  .best-row .bar-fill {
+    background: var(--blue);
+  }
+
+  /* Reduced Motion (R-39) */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="header-row">
+      <div>
+        <div class="header-kicker">KELOMPOK 11 / KECERDASAN BUATAN IPB</div>
+        <h1>Visualisasi Penjadwalan Otomatis CSP</h1>
+        <p class="header-sub">Simulasi langkah demi langkah untuk membandingkan pencarian Backtracking, heuristik MRV dan LCV, serta pemangkasan domain Forward Checking.</p>
+      </div>
+      <div>
+        <button type="button" class="btn-compare" id="btnCompare">Bandingkan 5 Konfigurasi</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="controls-ribbon" aria-label="Kontrol skenario, solver, dan simulasi">
+  <div class="wrap">
+    <div class="controls-inner">
+      <div class="field-cluster">
+        <div class="field">
+          <label for="scenarioSelect">Skenario Pengujian</label>
+          <select id="scenarioSelect">
+            <option value="mudah">Mudah (5 MK, 3 Ruang, 6 Slot)</option>
+            <option value="padat">Padat (8 MK, 3 Ruang, 4 Slot)</option>
+            <option value="konflik_tinggi" selected>Konflik Tinggi (8 MK, 3 Ruang, 5 Slot)</option>
+            <option value="tanpa_solusi">Tanpa Solusi / Clique K5 (6 MK, 4 Slot)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="solverSelect">Konfigurasi Solver</label>
+          <select id="solverSelect">
+            <option value="standard">1. Standard Backtracking</option>
+            <option value="mrv">2. Backtracking + MRV</option>
+            <option value="fc">3. Backtracking + Forward Checking</option>
+            <option value="mrv_fc" selected>4. MRV + Forward Checking (Terbaik)</option>
+            <option value="mrv_lcv_fc">5. MRV + LCV + Forward Checking</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="transport">
+        <button type="button" class="btn-primary" id="btnPlay">Play</button>
+        <button type="button" id="btnPrev">Prev</button>
+        <button type="button" id="btnNext">Step</button>
+        <button type="button" id="btnReset">Reset</button>
+        <button type="button" id="btnEnd">Hasil Akhir</button>
+        <div class="speed-control">
+          <label for="speedRange">Kecepatan</label>
+          <input type="range" id="speedRange" min="1" max="10" value="6" aria-label="Kecepatan animasi" />
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+    <div class="workspace">
+      <!-- Focal Stage: Timetable Matrix -->
+      <section aria-labelledby="heading-matrix">
+        <div class="sec-head">
+          <div class="sec-title-group">
+            <span class="sec-index">01</span>
+            <h2 id="heading-matrix">Matriks Jadwal (Ruang x Slot Waktu)</h2>
+          </div>
+          <span class="status-tag" id="scenarioStatusBadge">Solvable</span>
+        </div>
+
+        <div class="narration" id="narrationBox" role="status" aria-live="polite">
+          <span id="narrationText">Pilih skenario dan solver, lalu tekan Play atau Step untuk melihat proses pencarian.</span>
+          <span class="step-num" id="stepCounter">0 / 0</span>
+        </div>
+
+        <div class="matrix-wrap">
+          <table class="matrix" id="timetable" aria-label="Matriks penjadwalan ruang dan slot waktu"></table>
+        </div>
+
+        <div class="metrics-strip" aria-label="Metrik pencarian saat ini">
+          <div class="m-item m-key"><span class="m-val" id="mNodes">0</span><span class="m-lbl">Nodes</span></div>
+          <div class="m-item m-key"><span class="m-val" id="mBacktracks">0</span><span class="m-lbl">Backtracks</span></div>
+          <div class="m-item"><span class="m-val" id="mChecks">0</span><span class="m-lbl">Value Checks</span></div>
+          <div class="m-item"><span class="m-val" id="mPrunings">0</span><span class="m-lbl">FC Prunings</span></div>
+          <div class="m-item"><span class="m-val" id="mWipeouts">0</span><span class="m-lbl">Wipeouts</span></div>
+          <div class="m-item"><span class="m-val" id="mHeur">0</span><span class="m-lbl">MRV/LCV Eval</span></div>
+        </div>
+
+        <p class="solver-summary" id="solverInfo"></p>
+      </section>
+
+      <!-- Quiet Right Rail: Domain Inspector & Binary Constraints -->
+      <aside aria-label="Inspektor domain dan daftar konflik">
+        <div class="rail-block">
+          <div class="sec-head">
+            <div class="sec-title-group">
+              <span class="sec-index">02</span>
+              <h2>Inspektor Domain</h2>
+            </div>
+            <span class="status-tag" id="heurBadge">MRV + FC</span>
+          </div>
+          <div class="domain-list" id="domainList"></div>
+        </div>
+
+        <div class="rail-block">
+          <div class="sec-head">
+            <div class="sec-title-group">
+              <span class="sec-index">03</span>
+              <h2>Hard Constraints Biner</h2>
+            </div>
+            <span class="status-tag" id="conflictCountBadge">0 konflik</span>
+          </div>
+          <div class="conflict-grid" id="conflictTags"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-inner">
+      <span>Pintasan keyboard: <kbd>Space</kbd> Play/Pause, <kbd>Kanan</kbd> Step, <kbd>Kiri</kbd> Prev, <kbd>Esc</kbd> Tutup modal.</span>
+      <span>Sumber data dan algoritma: Laporan Akhir Kelompok 11 (random_seed = 42).</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Comparison Modal -->
+<div class="modal-backdrop" id="compareModal" role="dialog" aria-modal="true" aria-labelledby="cmpTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 id="cmpTitle">Perbandingan 5 Konfigurasi Solver</h2>
+        <p class="modal-sub" id="cmpSub"></p>
+      </div>
+      <button type="button" class="btn-primary" id="btnCloseModal">Tutup</button>
+    </div>
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th>Konfigurasi Solver</th>
+          <th>Status</th>
+          <th class="num">Nodes</th>
+          <th class="num">Value Checks</th>
+          <th class="num">Backtracks</th>
+          <th class="num">FC Prunings</th>
+          <th>Rasio Nodes</th>
+        </tr>
+      </thead>
+      <tbody id="cmpBody"></tbody>
+    </table>
+    <p style="font-size:0.8rem; color:var(--ink-muted);">
+      Semakin kecil jumlah Nodes dan Backtracks, semakin cepat solver menemukan jadwal valid atau membuktikan tidak ada solusi.
+    </p>
+  </div>
+</div>
+
+<script>
+const SCENARIOS = {
+  mudah: {
+    name: "Mudah",
+    solvable: true,
+    desc: "5 mata kuliah, 3 ruang, 6 slot waktu. Kapasitas longgar dan konflik peserta minimal (baseline).",
+    rooms: [
+      { id: "R1", nama: "Ruang A", kapasitas: 60, slots: ["S1","S2","S3","S4","S5","S6"] },
+      { id: "R2", nama: "Ruang B", kapasitas: 45, slots: ["S1","S2","S3","S4","S5","S6"] },
+      { id: "R3", nama: "Ruang C", kapasitas: 30, slots: ["S1","S2","S3","S4","S5","S6"] }
+    ],
+    slots: [
+      { id: "S1", label: "S1", sub: "Sen 08-10" },
+      { id: "S2", label: "S2", sub: "Sen 10-12" },
+      { id: "S3", label: "S3", sub: "Sel 08-10" },
+      { id: "S4", label: "S4", sub: "Sel 10-12" },
+      { id: "S5", label: "S5", sub: "Rab 08-10" },
+      { id: "S6", label: "S6", sub: "Rab 10-12" }
+    ],
+    courses: [
+      { id: "MK1", nama: "Kecerdasan Buatan", dosenId: "D1", peserta: 50 },
+      { id: "MK2", nama: "Struktur Data",     dosenId: "D2", peserta: 40 },
+      { id: "MK3", nama: "Basis Data",        dosenId: "D3", peserta: 35 },
+      { id: "MK4", nama: "Jaringan Komputer", dosenId: "D4", peserta: 28 },
+      { id: "MK5", nama: "Etika Profesi",     dosenId: "D1", peserta: 25 }
+    ],
+    studentConflicts: [["MK1","MK2"], ["MK3","MK4"]]
+  },
+
+  padat: {
+    name: "Padat",
+    solvable: true,
+    desc: "8 mata kuliah, 3 ruang, 4 slot waktu. R3 tidak tersedia di S4 dan 3 MK kelas besar (>40) hanya muat di R1.",
+    rooms: [
+      { id: "R1", nama: "Ruang A", kapasitas: 60, slots: ["S1","S2","S3","S4"] },
+      { id: "R2", nama: "Ruang B", kapasitas: 40, slots: ["S1","S2","S3","S4"] },
+      { id: "R3", nama: "Ruang C", kapasitas: 30, slots: ["S1","S2","S3"] }
+    ],
+    slots: [
+      { id: "S1", label: "S1", sub: "Sen 08-10" },
+      { id: "S2", label: "S2", sub: "Sen 10-12" },
+      { id: "S3", label: "S3", sub: "Sel 08-10" },
+      { id: "S4", label: "S4", sub: "Sel 10-12" }
+    ],
+    courses: [
+      { id: "MK1", nama: "Algoritma",         dosenId: "D1", peserta: 55 },
+      { id: "MK2", nama: "Sistem Operasi",    dosenId: "D2", peserta: 50 },
+      { id: "MK3", nama: "Pemrograman Web",   dosenId: "D3", peserta: 48 },
+      { id: "MK4", nama: "Basis Data",        dosenId: "D4", peserta: 36 },
+      { id: "MK5", nama: "Jaringan Komputer", dosenId: "D1", peserta: 35 },
+      { id: "MK6", nama: "Statistika",        dosenId: "D2", peserta: 28 },
+      { id: "MK7", nama: "Grafika Komputer",  dosenId: "D5", peserta: 25 },
+      { id: "MK8", nama: "Etika Profesi",     dosenId: "D3", peserta: 24 }
+    ],
+    studentConflicts: [
+      ["MK1","MK2"], ["MK2","MK3"], ["MK1","MK4"], ["MK4","MK5"],
+      ["MK5","MK6"], ["MK6","MK7"], ["MK7","MK8"]
+    ]
+  },
+
+  konflik_tinggi: {
+    name: "Konflik Tinggi",
+    solvable: true,
+    desc: "8 MK, 3 ruang, 5 slot. MK5-MK8 kelas besar yang saling berkonflik dan hanya muat di R1, memperlihatkan keunggulan MRV.",
+    rooms: [
+      { id: "R1", nama: "Ruang A", kapasitas: 60, slots: ["S1","S2","S3","S4","S5"] },
+      { id: "R2", nama: "Ruang B", kapasitas: 40, slots: ["S1","S2","S3","S4","S5"] },
+      { id: "R3", nama: "Ruang C", kapasitas: 30, slots: ["S1","S2","S3","S4","S5"] }
+    ],
+    slots: [
+      { id: "S1", label: "S1", sub: "Sen 08-10" },
+      { id: "S2", label: "S2", sub: "Sen 10-12" },
+      { id: "S3", label: "S3", sub: "Sel 08-10" },
+      { id: "S4", label: "S4", sub: "Sel 10-12" },
+      { id: "S5", label: "S5", sub: "Rab 08-10" }
+    ],
+    courses: [
+      { id: "MK1", nama: "Etika Profesi",     dosenId: "D1", peserta: 25 },
+      { id: "MK2", nama: "Bahasa Inggris",    dosenId: "D2", peserta: 28 },
+      { id: "MK3", nama: "Grafika Komputer",  dosenId: "D3", peserta: 35 },
+      { id: "MK4", nama: "Jaringan Komputer", dosenId: "D4", peserta: 38 },
+      { id: "MK5", nama: "Kecerdasan Buatan", dosenId: "D1", peserta: 55 },
+      { id: "MK6", nama: "Struktur Data",     dosenId: "D2", peserta: 52 },
+      { id: "MK7", nama: "Basis Data",        dosenId: "D3", peserta: 50 },
+      { id: "MK8", nama: "Sistem Operasi",    dosenId: "D4", peserta: 48 }
+    ],
+    studentConflicts: [
+      ["MK5","MK6"], ["MK5","MK7"], ["MK5","MK8"],
+      ["MK6","MK7"], ["MK6","MK8"], ["MK7","MK8"],
+      ["MK1","MK5"], ["MK1","MK6"], ["MK1","MK7"],
+      ["MK2","MK5"], ["MK2","MK6"], ["MK2","MK8"],
+      ["MK3","MK6"], ["MK3","MK7"], ["MK3","MK8"],
+      ["MK4","MK5"], ["MK4","MK7"], ["MK4","MK8"]
+    ]
+  },
+
+  tanpa_solusi: {
+    name: "Tanpa Solusi (Clique K5)",
+    solvable: false,
+    desc: "6 MK, 3 ruang, 4 slot. MK2-MK6 membentuk clique K5 (5 MK saling konflik), membutuhkan minimal 5 slot sehingga mustahil di 4 slot.",
+    rooms: [
+      { id: "R1", nama: "Ruang A", kapasitas: 60, slots: ["S1","S2","S3","S4"] },
+      { id: "R2", nama: "Ruang B", kapasitas: 45, slots: ["S1","S2","S3","S4"] },
+      { id: "R3", nama: "Ruang C", kapasitas: 30, slots: ["S1","S2","S3","S4"] }
+    ],
+    slots: [
+      { id: "S1", label: "S1", sub: "Sen 08-10" },
+      { id: "S2", label: "S2", sub: "Sen 10-12" },
+      { id: "S3", label: "S3", sub: "Sel 08-10" },
+      { id: "S4", label: "S4", sub: "Sel 10-12" }
+    ],
+    courses: [
+      { id: "MK1", nama: "Etika Profesi",     dosenId: "D1", peserta: 25 },
+      { id: "MK2", nama: "Kecerdasan Buatan", dosenId: "D2", peserta: 50 },
+      { id: "MK3", nama: "Struktur Data",     dosenId: "D3", peserta: 48 },
+      { id: "MK4", nama: "Basis Data",        dosenId: "D4", peserta: 40 },
+      { id: "MK5", nama: "Sistem Operasi",    dosenId: "D1", peserta: 35 },
+      { id: "MK6", nama: "Jaringan Komputer", dosenId: "D2", peserta: 28 }
+    ],
+    studentConflicts: [
+      ["MK2","MK3"], ["MK2","MK4"], ["MK2","MK5"], ["MK2","MK6"],
+      ["MK3","MK4"], ["MK3","MK5"], ["MK3","MK6"],
+      ["MK4","MK5"], ["MK4","MK6"], ["MK5","MK6"],
+      ["MK1","MK2"]
+    ]
+  }
+};
+
+const SOLVER_META = {
+  standard:   { label: "Standard Backtracking", badge: "Standard", desc: "Memilih mata kuliah dan nilai secara statis sesuai urutan daftar. Konflik baru diperiksa saat variabel dicoba." },
+  mrv:        { label: "Backtracking + MRV", badge: "MRV", desc: "Strategi Fail-First: selalu mendahulukan mata kuliah dengan jumlah pilihan (room, slot) valid paling sedikit." },
+  fc:         { label: "Backtracking + Forward Checking", badge: "FC", desc: "Setiap penugasan langsung memangkas nilai konflik pada domain tetangga dan mundur dini jika terjadi Domain Wipeout." },
+  mrv_fc:     { label: "MRV + Forward Checking", badge: "MRV + FC", desc: "Kombinasi paling efisien: memilih mata kuliah tersempit (MRV) dari domain yang telah dipangkas dini (Forward Checking)." },
+  mrv_lcv_fc: { label: "MRV + LCV + Forward Checking", badge: "MRV + LCV + FC", desc: "Konfigurasi lengkap: memilih mata kuliah tersempit (MRV), mengurutkan nilai paling fleksibel (LCV), lalu memangkas domain tetangga (FC)." }
+};
+
+function buildCSP(scenarioKey) {
+  const sc = SCENARIOS[scenarioKey];
+  const courseMap = {};
+  sc.courses.forEach(c => courseMap[c.id] = c);
+
+  const studentSet = new Set();
+  sc.studentConflicts.forEach(([a, b]) => {
+    studentSet.add(`${a}|${b}`);
+    studentSet.add(`${b}|${a}`);
+  });
+
+  const lecturerConflicts = [];
+  for (let i = 0; i < sc.courses.length; i++) {
+    for (let j = i + 1; j < sc.courses.length; j++) {
+      if (sc.courses[i].dosenId === sc.courses[j].dosenId) {
+        lecturerConflicts.push([sc.courses[i].id, sc.courses[j].id]);
+      }
+    }
+  }
+
+  const domains = {};
+  sc.courses.forEach(c => {
+    const dom = [];
+    sc.slots.forEach(sl => {
+      sc.rooms.forEach(rm => {
+        if (c.peserta <= rm.kapasitas && rm.slots.includes(sl.id)) {
+          dom.push(`${rm.id}:${sl.id}`);
+        }
+      });
+    });
+    domains[c.id] = dom;
+  });
+
+  const variables = sc.courses.map(c => c.id);
+  const neighbors = {};
+  variables.forEach(v => {
+    neighbors[v] = variables.filter(u => u !== v);
+  });
+
+  function conflictReason(varA, valA, varB, valB) {
+    const [rA, sA] = valA.split(":");
+    const [rB, sB] = valB.split(":");
+    if (rA === rB && sA === sB) return `bentrok ruang ${rA} di ${sA} dengan ${varB}`;
+    if (sA === sB && studentSet.has(`${varA}|${varB}`)) return `konflik peserta dengan ${varB} di ${sA}`;
+    if (sA === sB && courseMap[varA].dosenId === courseMap[varB].dosenId) return `konflik dosen (${courseMap[varA].dosenId}) dengan ${varB} di ${sA}`;
+    return null;
+  }
+
+  function isConsistentPair(varA, valA, varB, valB) {
+    return conflictReason(varA, valA, varB, valB) === null;
+  }
+
+  return {
+    sc, courseMap, variables, domains, neighbors,
+    studentConflicts: sc.studentConflicts,
+    lecturerConflicts,
+    isConsistentPair, conflictReason
+  };
+}
+
+const MAX_TRACE_STEPS = 450;
+
+function runSolver(csp, mode, recordTrace = true) {
+  const useMRV = (mode === "mrv" || mode === "mrv_fc" || mode === "mrv_lcv_fc");
+  const useLCV = (mode === "mrv_lcv_fc");
+  const useFC  = (mode === "fc" || mode === "mrv_fc" || mode === "mrv_lcv_fc");
+
+  const assignment = {};
+  const stats = {
+    nodes: 0, value_checks: 0, backtracks: 0,
+    domain_prunings: 0, domain_wipeouts: 0,
+    mrv_evals: 0, lcv_evals: 0
+  };
+  const steps = [];
+  let traceTruncated = false;
+
+  const initialDomains = {};
+  csp.variables.forEach(v => initialDomains[v] = [...csp.domains[v]]);
+
+  function snap(type, text, extra = {}) {
+    if (!recordTrace) return;
+    if (steps.length >= MAX_TRACE_STEPS) {
+      traceTruncated = true;
+      return;
+    }
+    const domCopy = {};
+    if (extra.domains) {
+      csp.variables.forEach(v => domCopy[v] = [...extra.domains[v]]);
+    }
+    steps.push({
+      type, text,
+      assignment: { ...assignment },
+      domains: extra.domains ? domCopy : null,
+      activeVar: extra.activeVar || null,
+      tryingVal: extra.tryingVal || null,
+      conflictVal: extra.conflictVal || null,
+      wipeoutVar: extra.wipeoutVar || null,
+      lcvScores: extra.lcvScores || null,
+      stats: { ...stats }
+    });
+  }
+
+  snap("ready", `Siap menjalankan ${SOLVER_META[mode].label} pada skenario ${csp.sc.name}. Tekan Play atau Step untuk memulai.`, { domains: initialDomains });
+
+  function selectVar(domains) {
+    const unassigned = csp.variables.filter(v => !(v in assignment));
+    if (!useMRV) return unassigned[0];
+
+    let bestVar = unassigned[0];
+    let bestCount = Infinity;
+    for (const v of unassigned) {
+      let cnt = 0;
+      for (const val of domains[v]) {
+        stats.mrv_evals++;
+        let ok = true;
+        for (const nb of csp.neighbors[v]) {
+          if (nb in assignment && !csp.isConsistentPair(v, val, nb, assignment[nb])) {
+            ok = false; break;
+          }
+        }
+        if (ok) cnt++;
+      }
+      if (cnt < bestCount) {
+        bestCount = cnt;
+        bestVar = v;
+      }
+    }
+    snap("mrv", `[MRV] Memilih ${bestVar} (${csp.courseMap[bestVar].nama}) karena sisa pilihan valid paling sedikit (${bestCount} nilai).`, {
+      domains, activeVar: bestVar
+    });
+    return bestVar;
+  }
+
+  function orderValues(variable, domains) {
+    if (!useLCV) return { ordered: domains[variable], scores: null };
+    const scores = {};
+    for (const val of domains[variable]) {
+      let eliminated = 0;
+      for (const nb of csp.neighbors[variable]) {
+        if (nb in assignment) continue;
+        for (const nbVal of domains[nb]) {
+          stats.lcv_evals++;
+          if (!csp.isConsistentPair(variable, val, nb, nbVal)) eliminated++;
+        }
+      }
+      scores[val] = eliminated;
+    }
+    const ordered = [...domains[variable]].sort((a, b) => scores[a] - scores[b]);
+    const preview = ordered.slice(0, 3).map(v => `${v.replace(":", ",")} (-${scores[v]})`).join(", ");
+    snap("lcv", `[LCV] Mengurutkan domain ${variable} dari dampak terkecil: ${preview}${ordered.length > 3 ? ", ..." : ""}`, {
+      domains, activeVar: variable, lcvScores: scores
+    });
+    return { ordered, scores };
+  }
+
+  function backtrack(domains) {
+    stats.nodes++;
+    if (Object.keys(assignment).length === csp.variables.length) {
+      return { ...assignment };
+    }
+
+    const variable = selectVar(domains);
+    const { ordered, scores } = orderValues(variable, domains);
+
+    for (const value of ordered) {
+      stats.value_checks++;
+
+      let badReason = null;
+      for (const nb of csp.neighbors[variable]) {
+        if (nb in assignment) {
+          const reason = csp.conflictReason(variable, value, nb, assignment[nb]);
+          if (reason) { badReason = reason; break; }
+        }
+      }
+
+      if (badReason) {
+        snap("conflict", `[KONFLIK] ${variable} pada (${value.replace(":", ", ")}) ditolak: ${badReason}.`, {
+          domains, activeVar: variable, conflictVal: value, lcvScores: scores
+        });
+        continue;
+      }
+
+      assignment[variable] = value;
+      snap("assign", `[ASSIGN] Menetapkan ${variable} pada (${value.replace(":", ", ")}): konsisten dengan jadwal saat ini.`, {
+        domains, activeVar: variable, tryingVal: value, lcvScores: scores
+      });
+
+      if (useFC) {
+        const newDomains = {};
+        csp.variables.forEach(v => newDomains[v] = [...domains[v]]);
+        let failure = false;
+        let wipeoutVar = null;
+        let totalPrunedHere = 0;
+
+        for (const nb of csp.neighbors[variable]) {
+          if (nb in assignment) continue;
+          const oldDom = newDomains[nb];
+          const filtered = oldDom.filter(nbVal => csp.isConsistentPair(variable, value, nb, nbVal));
+          const removed = oldDom.length - filtered.length;
+          stats.domain_prunings += removed;
+          totalPrunedHere += removed;
+          newDomains[nb] = filtered;
+          if (filtered.length === 0) {
+            stats.domain_wipeouts++;
+            failure = true;
+            wipeoutVar = nb;
+            break;
+          }
+        }
+
+        if (failure) {
+          snap("wipeout", `[FC WIPEOUT] Domain ${wipeoutVar} kosong setelah ${variable} ditempatkan di (${value.replace(":", ", ")}). Stop dini tanpa rekursi.`, {
+            domains: newDomains, activeVar: variable, wipeoutVar
+          });
+          delete assignment[variable];
+          stats.backtracks++;
+          continue;
+        } else {
+          if (totalPrunedHere > 0) {
+            snap("fc", `[FC] Memangkas ${totalPrunedHere} nilai tidak valid dari domain mata kuliah tetangga.`, {
+              domains: newDomains, activeVar: variable
+            });
+          }
+          const res = backtrack(newDomains);
+          if (res !== null) return res;
+        }
+      } else {
+        const res = backtrack(domains);
+        if (res !== null) return res;
+      }
+
+      delete assignment[variable];
+      stats.backtracks++;
+      snap("backtrack", `[BACKTRACK] Cabang ${variable} pada (${value.replace(":", ", ")}) menemui jalan buntu. Penugasan dibatalkan.`, {
+        domains, activeVar: variable
+      });
+    }
+    return null;
+  }
+
+  const solution = backtrack(initialDomains);
+
+  if (recordTrace) {
+    const finalMsg = solution
+      ? `Solusi valid ditemukan (0 konflik). Total: ${stats.nodes} nodes, ${stats.backtracks} backtracks.${traceTruncated ? " (Animasi dipersingkat di tengah untuk performa.)" : ""}`
+      : `Tidak ada solusi valid pada skenario ini (${stats.nodes} nodes, ${stats.backtracks} backtracks). Klik Bandingkan 5 Konfigurasi untuk melihat perbandingan efisiensi.${traceTruncated ? " (Animasi dipersingkat.)" : ""}`;
+    steps.push({
+      type: solution ? "solved" : "fail",
+      text: finalMsg,
+      assignment: solution ? { ...solution } : {},
+      domains: initialDomains,
+      activeVar: null,
+      stats: { ...stats }
+    });
+  }
+
+  return { solution, stats, steps };
+}
+
+// UI State
+let currentCSP = null;
+let currentRun = null;
+let stepIdx = 0;
+let timer = null;
+
+const elScenario = document.getElementById("scenarioSelect");
+const elSolver   = document.getElementById("solverSelect");
+const elPlay     = document.getElementById("btnPlay");
+const elPrev     = document.getElementById("btnPrev");
+const elNext     = document.getElementById("btnNext");
+const elReset    = document.getElementById("btnReset");
+const elEnd      = document.getElementById("btnEnd");
+const elSpeed    = document.getElementById("speedRange");
+const elCompare  = document.getElementById("btnCompare");
+const elCloseMod = document.getElementById("btnCloseModal");
+const modal      = document.getElementById("compareModal");
+
+function stopPlayback() {
+  if (timer) { clearInterval(timer); timer = null; }
+  elPlay.textContent = "Play";
+}
+
+function getDelayMs() {
+  const v = parseInt(elSpeed.value, 10);
+  return Math.round(1150 - v * 110);
+}
+
+function loadSimulation() {
+  stopPlayback();
+  const scKey = elScenario.value;
+  const mode  = elSolver.value;
+  currentCSP  = buildCSP(scKey);
+  currentRun  = runSolver(currentCSP, mode, true);
+  stepIdx     = 0;
+
+  const sc = currentCSP.sc;
+  const stBadge = document.getElementById("scenarioStatusBadge");
+  stBadge.textContent = sc.solvable ? "Solvable" : "Unsatisfiable";
+  stBadge.className = "status-tag" + (sc.solvable ? "" : " is-unsat");
+
+  document.getElementById("heurBadge").textContent = SOLVER_META[mode].badge;
+  document.getElementById("solverInfo").innerHTML =
+    `<strong>${SOLVER_META[mode].label}:</strong> ${SOLVER_META[mode].desc} (${sc.desc})`;
+
+  renderConflicts();
+  renderStep();
+}
+
+function renderConflicts() {
+  const box = document.getElementById("conflictTags");
+  box.innerHTML = "";
+  const total = currentCSP.studentConflicts.length + currentCSP.lecturerConflicts.length;
+  document.getElementById("conflictCountBadge").textContent = `${total} konflik`;
+
+  currentCSP.studentConflicts.forEach(([a, b]) => {
+    const s = document.createElement("span");
+    s.className = "c-item";
+    s.textContent = `Peserta: ${a} != ${b}`;
+    box.appendChild(s);
+  });
+  currentCSP.lecturerConflicts.forEach(([a, b]) => {
+    const s = document.createElement("span");
+    s.className = "c-item is-dosen";
+    s.textContent = `Dosen (${currentCSP.courseMap[a].dosenId}): ${a} != ${b}`;
+    box.appendChild(s);
+  });
+}
+
+function renderStep() {
+  const frame = currentRun.steps[stepIdx];
+  const sc = currentCSP.sc;
+
+  const narBox = document.getElementById("narrationBox");
+  let narState = "";
+  if (frame.type === "solved") narState = " state-solved";
+  else if (frame.type === "conflict" || frame.type === "backtrack" || frame.type === "wipeout" || frame.type === "fail") narState = " state-alert";
+  else if (frame.type === "mrv" || frame.type === "fc" || frame.type === "assign" || frame.type === "lcv") narState = " state-accent";
+  narBox.className = "narration" + narState;
+  document.getElementById("narrationText").textContent = frame.text;
+  document.getElementById("stepCounter").textContent = `${stepIdx} / ${currentRun.steps.length - 1}`;
+
+  document.getElementById("mNodes").textContent      = frame.stats.nodes.toLocaleString("id-ID");
+  document.getElementById("mBacktracks").textContent = frame.stats.backtracks.toLocaleString("id-ID");
+  document.getElementById("mChecks").textContent     = frame.stats.value_checks.toLocaleString("id-ID");
+  document.getElementById("mPrunings").textContent   = frame.stats.domain_prunings.toLocaleString("id-ID");
+  document.getElementById("mWipeouts").textContent   = frame.stats.domain_wipeouts.toLocaleString("id-ID");
+  document.getElementById("mHeur").textContent       = (frame.stats.mrv_evals + frame.stats.lcv_evals).toLocaleString("id-ID");
+
+  const tbl = document.getElementById("timetable");
+  let html = `<thead><tr><th class="room-col" scope="col">Ruang</th>`;
+  sc.slots.forEach(sl => {
+    html += `<th scope="col">${sl.label}<span class="slot-sub">${sl.sub}</span></th>`;
+  });
+  html += `</tr></thead><tbody>`;
+
+  const cellMap = {};
+  Object.entries(frame.assignment).forEach(([mk, val]) => { cellMap[val] = mk; });
+
+  sc.rooms.forEach(rm => {
+    html += `<tr><td class="room-cell">${rm.id} (${rm.nama})<span>Kap. ${rm.kapasitas} mhs</span></td>`;
+    sc.slots.forEach(sl => {
+      const key = `${rm.id}:${sl.id}`;
+      if (!rm.slots.includes(sl.id)) {
+        html += `<td class="cell-unavail">Tidak tersedia</td>`;
+        return;
+      }
+      const assignedMK = cellMap[key];
+      const isConflict = (frame.conflictVal === key);
+      const isTrying   = (frame.tryingVal === key);
+
+      let cls = "";
+      let inner = `<span style="color:var(--ink-muted);font-size:0.75rem;">.</span>`;
+      if (isConflict) {
+        cls = "cell-conflict";
+        inner = `<div class="mk-code">${frame.activeVar}</div><div class="mk-sub">Konflik</div>`;
+      } else if (assignedMK) {
+        cls = isTrying ? "cell-trying" : "cell-assigned";
+        const c = currentCSP.courseMap[assignedMK];
+        inner = `<div class="mk-code">${assignedMK}</div><div class="mk-sub" title="${c.nama}">${c.nama}</div><div class="mk-sub">${c.dosenId}, ${c.peserta} mhs</div>`;
+      }
+      html += `<td class="${cls}">${inner}</td>`;
+    });
+    html += `</tr>`;
+  });
+  html += `</tbody>`;
+  tbl.innerHTML = html;
+
+  const domBox = document.getElementById("domainList");
+  domBox.innerHTML = "";
+  const curDomains = frame.domains || currentCSP.domains;
+
+  currentCSP.variables.forEach(v => {
+    const c = currentCSP.courseMap[v];
+    const isAssigned = (v in frame.assignment);
+    const isActive   = (frame.activeVar === v);
+    const isWipeout  = (frame.wipeoutVar === v);
+
+    let rowCls = "var-row";
+    if (isWipeout) rowCls += " is-wipeout";
+    else if (isActive) rowCls += " is-active";
+
+    let stateTxt = `${curDomains[v].length} opsi`;
+    if (isWipeout) stateTxt = "WIPEOUT (0)";
+    else if (isAssigned) stateTxt = frame.assignment[v].replace(":", ", ");
+    else if (isActive && frame.type === "mrv") stateTxt = `MRV (${curDomains[v].length})`;
+
+    const initDom = currentCSP.domains[v];
+    const activeSet = new Set(curDomains[v]);
+    let chipsHtml = "";
+    initDom.forEach(val => {
+      const label = val.replace(":", ",");
+      let cCls = "chip";
+      let extraTxt = "";
+      if ((isAssigned && frame.assignment[v] === val) || (isActive && frame.tryingVal === val)) {
+        cCls += " is-chosen";
+      } else if (!activeSet.has(val)) {
+        cCls += " is-pruned";
+      } else if (isActive && frame.lcvScores && (val in frame.lcvScores)) {
+        cCls += " is-lcv";
+        extraTxt = ` (-${frame.lcvScores[val]})`;
+      }
+      chipsHtml += `<span class="${cCls}">${label}${extraTxt}</span>`;
+    });
+
+    const div = document.createElement("div");
+    div.className = rowCls;
+    div.innerHTML = `
+      <div class="var-head">
+        <div>
+          <span class="var-title">${v} ${c.nama}</span>
+          <span class="var-meta"> (${c.dosenId}, ${c.peserta} mhs)</span>
+        </div>
+        <span class="var-state">${stateTxt}</span>
+      </div>
+      <div class="chips">${chipsHtml}</div>
+    `;
+    domBox.appendChild(div);
+  });
+
+  elPrev.disabled = (stepIdx <= 0);
+  elNext.disabled = (stepIdx >= currentRun.steps.length - 1);
+}
+
+function togglePlay() {
+  if (timer) {
+    stopPlayback();
+    return;
+  }
+  if (stepIdx >= currentRun.steps.length - 1) stepIdx = 0;
+  elPlay.textContent = "Pause";
+  timer = setInterval(() => {
+    if (stepIdx < currentRun.steps.length - 1) {
+      stepIdx++;
+      renderStep();
+    } else {
+      stopPlayback();
+    }
+  }, getDelayMs());
+}
+
+elPlay.addEventListener("click", togglePlay);
+elSpeed.addEventListener("input", () => { if (timer) { stopPlayback(); togglePlay(); } });
+elNext.addEventListener("click", () => { stopPlayback(); if (stepIdx < currentRun.steps.length - 1) { stepIdx++; renderStep(); } });
+elPrev.addEventListener("click", () => { stopPlayback(); if (stepIdx > 0) { stepIdx--; renderStep(); } });
+elReset.addEventListener("click", () => { stopPlayback(); stepIdx = 0; renderStep(); });
+elEnd.addEventListener("click", () => { stopPlayback(); stepIdx = currentRun.steps.length - 1; renderStep(); });
+
+elScenario.addEventListener("change", loadSimulation);
+elSolver.addEventListener("change", loadSimulation);
+
+function openCompareModal() {
+  stopPlayback();
+  const modes = ["standard", "mrv", "fc", "mrv_fc", "mrv_lcv_fc"];
+  const results = modes.map(m => ({ mode: m, ...runSolver(currentCSP, m, false) }));
+  const maxNodes = Math.max(...results.map(r => r.stats.nodes), 1);
+  const minNodes = Math.min(...results.map(r => r.stats.nodes));
+
+  document.getElementById("cmpTitle").textContent = `Perbandingan 5 Konfigurasi: ${currentCSP.sc.name}`;
+  document.getElementById("cmpSub").textContent = currentCSP.sc.desc;
+
+  const tbody = document.getElementById("cmpBody");
+  tbody.innerHTML = "";
+  results.forEach(r => {
+    const isBest = (r.stats.nodes === minNodes);
+    const pct = Math.max(4, Math.round((r.stats.nodes / maxNodes) * 100));
+    const tr = document.createElement("tr");
+    if (isBest) tr.className = "best-row";
+    tr.innerHTML = `
+      <td>${SOLVER_META[r.mode].label}${isBest ? '<span class="best-mark">TERBAIK</span>' : ''}</td>
+      <td>${r.solution ? '0 konflik' : 'Tidak ada solusi'}</td>
+      <td class="num"><strong>${r.stats.nodes.toLocaleString("id-ID")}</strong></td>
+      <td class="num">${r.stats.value_checks.toLocaleString("id-ID")}</td>
+      <td class="num">${r.stats.backtracks.toLocaleString("id-ID")}</td>
+      <td class="num">${r.stats.domain_prunings.toLocaleString("id-ID")}</td>
+      <td><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  modal.classList.add("open");
+  elCloseMod.focus();
+}
+
+function closeCompareModal() {
+  if (!modal.classList.contains("open")) return;
+  modal.classList.remove("open");
+  elCompare.focus();
+}
+
+elCompare.addEventListener("click", openCompareModal);
+elCloseMod.addEventListener("click", closeCompareModal);
+modal.addEventListener("click", (e) => { if (e.target === modal) closeCompareModal(); });
+
+// Keyboard support (R-32): Escape closes modal, Space plays/pauses, Arrows step
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && modal.classList.contains("open")) {
+    e.preventDefault();
+    closeCompareModal();
+    return;
+  }
+  if (modal.classList.contains("open")) return;
+  const tag = document.activeElement ? document.activeElement.tagName : "";
+  if (tag === "SELECT" || tag === "INPUT" || tag === "BUTTON") return;
+
+  if (e.key === " ") {
+    e.preventDefault();
+    togglePlay();
+  } else if (e.key === "ArrowRight") {
+    e.preventDefault();
+    stopPlayback();
+    if (stepIdx < currentRun.steps.length - 1) { stepIdx++; renderStep(); }
+  } else if (e.key === "ArrowLeft") {
+    e.preventDefault();
+    stopPlayback();
+    if (stepIdx > 0) { stepIdx--; renderStep(); }
+  }
+});
+
+loadSimulation();
+</script>
+</body>
+</html>
