@@ -1,6 +1,6 @@
-# Proyek Akhir KOM1327 — Penjadwalan Otomatis Menggunakan CSP
+# Proyek Akhir KOM1327 - Penjadwalan Otomatis Menggunakan CSP
 
-**Mata Kuliah:** Kecerdasan Buatan (KOM1327) — Ilmu Komputer, IPB University (2026/2027)  
+**Mata Kuliah:** Kecerdasan Buatan (KOM1327) - Ilmu Komputer, IPB University (2026/2027)  
 **Topik 2:** Penjadwalan Otomatis Menggunakan *Constraint Satisfaction Problem* (CSP)
 
 ## Struktur Repositori
@@ -38,7 +38,7 @@ proyek_akhir_csp/
    ```bash
    python csp_input.py
    ```
-3. **Contoh pemakaian oleh Solver (Anggota C — di Python / Jupyter / Google Colab):**
+3. **Contoh pemakaian oleh Solver (Anggota C - di Python / Jupyter / Google Colab):**
    ```python
    from csp_input import load_all_scenarios
 
