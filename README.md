@@ -1,21 +1,32 @@
 # Proyek Akhir KOM1327 - Penjadwalan Otomatis Menggunakan CSP
 
 **Mata Kuliah:** Kecerdasan Buatan (KOM1327) - Ilmu Komputer, IPB University (2026/2027)  
-**Topik 2:** Penjadwalan Otomatis Menggunakan *Constraint Satisfaction Problem* (CSP)
+**Kelompok 11** - Topik 2: Penjadwalan Otomatis Menggunakan *Constraint Satisfaction Problem* (CSP)
+
+## Anggota Kelompok
+
+| Nama | NIM | Peran Utama |
+|---|---|---|
+| Micko Fahraezi | M0403241033 | Formulasi masalah, tinjauan metode, perancangan eksperimen |
+| Kevin Neisa Aulia Iskandar | M0403241101 | Persiapan data sintetis & representasi input CSP |
+| Naura Girlastin Bachri | M0403241124 | Implementasi solver CSP, pengujian, & visualisasi interaktif |
+| Rafiqi Zaldi Riyatno | M0403241116 | Evaluasi, analisis hasil, visualisasi, & integrasi dokumentasi |
 
 ## Struktur Repositori
 
 ```text
-proyek_akhir_csp/
-├── generate_data.py        # Pembangkit dataset sintetis 4 skenario (random_seed = 42)
-├── csp_input.py            # Loader, validator, & representasi formal CSP (X, D, C)
+proyekakhir-ai/
+├── generate_data.py                   # Pembangkit dataset sintetis 4 skenario (random_seed = 42)
+├── csp_input.py                       # Loader, validator, & representasi formal CSP (X, D, C)
+├── Kelompok 11_Proyek Akhir_CSP.ipynb # Notebook utama implementasi 5 solver CSP & eksperimen
+├── index.html                         # Visualizer interaktif penjadwalan CSP (deployed di Vercel)
 ├── data/
 │   ├── manifest.json
 │   ├── scenario_mudah.json
 │   ├── scenario_padat.json
 │   ├── scenario_konflik_tinggi.json
 │   ├── scenario_tanpa_solusi.json
-│   └── csv/                # Ekspor CSV (courses, rooms, conflicts) per skenario
+│   └── csv/                           # Ekspor CSV (courses, rooms, conflicts) per skenario
 └── README.md
 ```
 
@@ -23,22 +34,35 @@ proyek_akhir_csp/
 
 | Skenario | Mata Kuliah | Ruang | Slot Waktu | Konflik Peserta | Status |
 |---|---:|---:|---:|---:|---|
-| `mudah` | 5 | 3 | 6 | 2 | Solvable |
-| `padat` | 8 | 3 | 4 | 7 | Solvable |
-| `konflik_tinggi` | 8 | 3 | 5 | 19 | Solvable |
+| `mudah` | 5 | 3 | 6 | 2 | Solvable (0 konflik) |
+| `padat` | 8 | 3 | 4 | 7 | Solvable (0 konflik) |
+| `konflik_tinggi` | 8 | 3 | 5 | 19 | Solvable (0 konflik) |
 | `tanpa_solusi` | 6 | 3 | 4 | 11 *(clique K5)* | Unsatisfiable |
+
+## Metode Solver & Ringkasan Evaluasi
+
+Eksperimen membandingkan 5 konfigurasi *Backtracking Search*: **Standard**, **MRV**, **Forward Checking (FC)**, **MRV + FC**, dan **MRV + LCV + FC**. Seluruh konfigurasi menghasilkan **0 *hard conflict*** pada 3 skenario *solvable* dan mendeteksi ketiadaan solusi pada `tanpa_solusi`.
+
+| Metode | `konflik_tinggi` (Nodes / Backtracks) | `tanpa_solusi` (Nodes / Backtracks) |
+|---|---:|---:|
+| Standard | 77 / 68 | 6.169 / 6.168 |
+| MRV | 9 / 0 | 317 / 316 |
+| Forward Checking (FC) | 42 / 59 | 2.425 / 5.880 |
+| MRV + FC | 9 / 0 | 125 / 316 |
+| MRV + LCV + FC | 9 / 0 | 125 / 316 |
 
 ## Cara Menjalankan
 
-1. **Generate ulang dataset (opsional, file sudah tersedia di `data/`):**
+1. **Jalankan Notebook Eksperimen (Google Colab / Jupyter):**
+   Buka `Kelompok 11_Proyek Akhir_CSP.ipynb` di Jupyter atau [Google Colab](https://colab.research.google.com/drive/1_KDlIcAkmgHQIaQpziLU21uDH05jG07C?usp=sharing), lalu jalankan seluruh cell secara berurutan.
+2. **Buka Visualizer Interaktif:**
+   Akses versi *live* di Vercel atau buka langsung `index.html` di browser lokal.
+3. **Generate ulang dataset / cek representasi input CSP (opsional):**
    ```bash
    python generate_data.py
-   ```
-2. **Cek ringkasan representasi input CSP:**
-   ```bash
    python csp_input.py
    ```
-3. **Contoh pemakaian oleh Solver (Anggota C - di Python / Jupyter / Google Colab):**
+4. **Contoh pemakaian modul `csp_input.py`:**
    ```python
    from csp_input import load_all_scenarios
 
