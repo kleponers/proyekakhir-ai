@@ -56,7 +56,7 @@ Eksperimen membandingkan 5 konfigurasi *Backtracking Search*: **Standard**, **MR
 1. **Jalankan Notebook Eksperimen (Google Colab / Jupyter):**
    Buka `Kelompok 11_Proyek Akhir_CSP.ipynb` di Jupyter atau [Google Colab](https://colab.research.google.com/drive/1_KDlIcAkmgHQIaQpziLU21uDH05jG07C?usp=sharing), lalu jalankan seluruh cell secara berurutan.
 2. **Buka Visualizer Interaktif:**
-   Akses versi *live* di Vercel atau buka langsung `index.html` di browser lokal.
+   Akses versi *live* di [https://demo-csp-jadwal.vercel.app](https://demo-csp-jadwal.vercel.app) atau buka langsung `index.html` di browser lokal.
 3. **Generate ulang dataset / cek representasi input CSP (opsional):**
    ```bash
    python generate_data.py
